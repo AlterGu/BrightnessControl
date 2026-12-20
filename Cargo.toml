@@ -1,0 +1,13 @@
+[workspace]
+members = ["rust"]
+resolver = "3"
+
+[profile.release]
+opt-level = "z"
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = "symbols"
+
+[profile.dev]
+panic = "abort"

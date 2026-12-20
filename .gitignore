@@ -1,0 +1,15 @@
+# Local build output and toolchains
+/.tools/
+/target/
+/artifacts/
+/backups/
+*.lnk
+
+# Legacy .NET prototype kept in the local workspace
+/src/
+/tests/
+/scripts/build.ps1
+/scripts/install-sdk.ps1
+/scripts/verify.ps1
+/scripts/VerificationNative.cs
+/scripts/measure-rust-ui.ps1
