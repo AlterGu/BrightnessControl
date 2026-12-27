@@ -14,6 +14,7 @@
 - 全局快捷键 `Ctrl+Alt+↑` / `Ctrl+Alt+↓`，默认每次调节 1%，支持 `--step 1..20`。
 - 托盘面板和完整窗口均支持拖动滑块，将主屏幕亮度设置为 0–100%。
 - 自动读取当前主显示器的硬件型号，适配不同品牌和组装机；无法唯一识别时回退到物理显示器描述或“主显示器”。
+- 启动时尝试开启 Windows EcoQoS（效率模式），让系统对该后台托盘进程采用更节能的调度；系统/API 不支持时自动跳过。另在大小核 CPU 上，将进程默认 CPU 集和主线程指定到更节能核心（最低 `EfficiencyClass`），并将进程优先级设为 Windows 最低档（IDLE）；普通同构 CPU 保持默认亲和性和优先级。CPU Set 兼容系统电源管理，系统保留核心时仍可能由 Windows 调度到其他核心。
 - 单实例运行；再次启动会唤回已有窗口。
 - 关闭或“隐藏到托盘”后保留快捷键；最小化时正常进入任务栏。
 - 无定时器、无后台轮询、无网络访问，亮度操作在独立工作线程执行并合并连续请求。
@@ -86,8 +87,11 @@ Pop-Location
 | `rust/src/main.rs` | 托盘、窗口、快捷键、单实例和亮度工作线程 |
 | `rust/src/gdi.rs` | 32 位 DIB、Rust 像素绘制、GDI 文字和整帧输出 |
 | `rust/src/display_name.rs` | 通过 DisplayConfig 读取主显示器友好型号 |
+| `rust/src/cpu_policy.rs` | 尝试启用 Windows EcoQoS，并检测大小核 CPU Set 效率等级和应用低优先级策略 |
 | `rust/src/monitor.rs` | DXVA2 亮度读写和 VCP `0x10` 回退 |
 | `rust/src/win32.rs` | Win32 FFI 封装 |
+
+大小核 CPU 策略已在 Intel Core i5-14490F 上实测：Windows 报告效率等级 0 和 1，程序默认 CPU 集包含 4 个等级 0 逻辑处理器，优先级查询为 `0x40`（IDLE）。EcoQoS 通过 `SetProcessInformation(ProcessPowerThrottling)` 在进程启动时单独启用；18 项 Rust 单元测试通过。
 
 界面由 Rust 直接绘制圆角、滑块和背景，GDI 负责文字与画面输出。主窗口和托盘面板按需创建渲染资源，隐藏或最小化时释放。程序不加载 Direct2D、DirectWrite、WebView 或 WebView2。
 

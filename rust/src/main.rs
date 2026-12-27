@@ -2,6 +2,7 @@
 #![allow(non_snake_case, non_camel_case_types, dead_code, unsafe_op_in_unsafe_fn)]
 
 mod display_name;
+mod cpu_policy;
 mod gdi;
 mod monitor;
 mod win32;
@@ -928,6 +929,8 @@ fn main() {
         if existing != 0 { unsafe { PostMessageW(existing, WM_SHOW_MAIN, 0, 0); } }
         return;
     }
+    let _eco_qos_enabled = cpu_policy::enable_eco_qos();
+    let _cpu_policy = cpu_policy::apply();
     let instance = unsafe { GetModuleHandleW(null()) };
     let icon = unsafe { LoadIconW(instance, 1usize as LPCWSTR) };
     let icon = if icon != 0 {
